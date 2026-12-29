@@ -15,7 +15,6 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import dev.rsmenu.RsMenuPlugin;
 import dev.rsmenu.actions.Actions;
 import dev.rsmenu.conditions.Conditions;
@@ -24,6 +23,7 @@ import dev.rsmenu.menus.ItemFactory;
 import dev.rsmenu.util.Tasks;
 import dev.rsmenu.menus.Menu;
 import dev.rsmenu.storage.Storage;
+import dev.rsmenu.util.Style;
 import dev.rsmenu.util.Text;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -96,6 +96,10 @@ public final class Editor implements Listener {
                Consumer<InventoryClickEvent> h = s.handlers.get(e.getSlot());
                if (h != null) {
                   try {
+                     if (e.getWhoClicked() instanceof Player cp) {
+                        this.plugin.actions().sound(cp, this.plugin.style().clickSound);
+                     }
+
                      h.accept(e);
                   } catch (Exception var7) {
                      this.plugin.getLogger().warning("Error en el editor: " + var7);
@@ -621,7 +625,7 @@ public final class Editor implements Listener {
    }
 
    private Component title(String sub) {
-      return this.plugin.text().parse(null, "<gradient:#00C6FF:#0072FF><bold>RsMenu</bold></gradient> <dark_gray>» <gray>" + sub);
+      return this.plugin.text().parse(null, this.plugin.style().title(sub));
    }
 
    private Editor.Screen screen(String sub, int rows) {
@@ -630,7 +634,8 @@ public final class Editor implements Listener {
       return s;
    }
 
-   private ItemStack icon(Material m, String name, String... lore) {
+   /** Objeto con nombre y lore ya escritos con el diseño (sin transformar). */
+   private ItemStack rawIcon(Material m, String name, String... lore) {
       ItemStack st = new ItemStack(m);
       ItemMeta meta = st.getItemMeta();
       meta.displayName(this.plugin.text().parse(null, name));
@@ -649,6 +654,92 @@ public final class Editor implements Listener {
       return st;
    }
 
+   /**
+    * Objeto del editor con el diseño de modalidades.yml: nombre con degradado según su función,
+    * lore con cabecera de marca, líneas "──ʚ Etiqueta valor" e indicaciones en azul.
+    */
+   private ItemStack icon(Material m, String name, String... lore) {
+      List<String> body = new ArrayList<>();
+
+      for (String x : lore) {
+         body.add(this.styleLore(x));
+      }
+
+      return this.rawIcon(m, this.styleName(name), body.isEmpty() ? new String[0] : this.plugin.style().framed(body).toArray(new String[0]));
+   }
+
+   private static final java.util.regex.Pattern LABEL = java.util.regex.Pattern.compile("^([^<:]{1,40}):\\s*<(white|reset)>(.*)$");
+
+   private String styleName(String n) {
+      Style st = this.plugin.style();
+      String rest;
+      java.util.function.Function<String, String> f;
+      if (n.startsWith("<#33CCFF><bold>")) {
+         rest = n.substring(15);
+         f = st::button;
+      } else if (n.startsWith("<#33CCFF>")) {
+         rest = n.substring(9);
+         f = st::nav;
+      } else if (n.startsWith("<red><bold>")) {
+         rest = n.substring(11);
+         f = st::danger;
+      } else if (n.startsWith("<red>")) {
+         rest = n.substring(5);
+         f = st::danger;
+      } else if (n.startsWith("<green><bold>")) {
+         rest = n.substring(13);
+         f = st::success;
+      } else {
+         return n;
+      }
+
+      int w = rest.indexOf("<white>");
+      if (w < 0) {
+         String sp = rest.indexOf(": <") > 0 ? rest.substring(0, rest.indexOf(": <")) : null;
+         return sp == null ? f.apply(rest) : f.apply(sp) + rest.substring(sp.length() + 1);
+      } else {
+         String label = rest.substring(0, w).replaceAll(":\\s*$", "").trim();
+         return f.apply(label) + "<" + st.gold2 + ">" + rest.substring(w + 7) + " ";
+      }
+   }
+
+   private String styleLore(String x) {
+      Style st = this.plugin.style();
+      if (x.isEmpty()) {
+         return "";
+      } else if (x.startsWith("<gray>")) {
+         String body = x.substring(6);
+         java.util.regex.Matcher m = LABEL.matcher(body);
+         if (m.matches()) {
+            return st.line(m.group(1).trim(), (m.group(2).equals("reset") ? "<reset>" : "") + m.group(3));
+         } else if (body.matches("(?s).*(Izq|Der|Clic|Shift|clic).*")) {
+            return st.hint(body.replace("<white>", "<" + st.blue2 + ">").replace("<gray>", "<white>"));
+         } else {
+            return st.text(body.replace("<gray>", "<white>"));
+         }
+      } else if (x.startsWith("<dark_gray>")) {
+         return st.hint(x.substring(11).replace("<white>", "<" + st.blue2 + ">"));
+      } else if (x.startsWith("<yellow>")) {
+         return st.bullet(st.gold1, "<" + st.gold2 + ">" + x.substring(8));
+      } else {
+         return x;
+      }
+   }
+
+   private ItemStack backIcon() {
+      Style st = this.plugin.style();
+      return this.rawIcon(Material.ARROW, st.nav("Volver"), st.hint("Click para ir"));
+   }
+
+   private ItemStack closeIcon() {
+      return this.rawIcon(Material.SPRUCE_DOOR, this.plugin.style().closeName("Cerrar Inventario"));
+   }
+
+   private ItemStack pageIcon(boolean next) {
+      Style st = this.plugin.style();
+      return this.rawIcon(Material.SPECTRAL_ARROW, st.nav(next ? "Página siguiente" : "Página anterior"), st.hint("Click para ir"));
+   }
+
    private void set(Editor.Screen s, int slot, ItemStack it, Consumer<InventoryClickEvent> h) {
       s.inv.setItem(slot, it);
       if (h != null) {
@@ -656,12 +747,17 @@ public final class Editor implements Listener {
       }
    }
 
+   /** Cristales de decoración en los laterales de las filas centrales, como en modalidades.yml. */
    private void fill(Editor.Screen s) {
-      ItemStack g = this.icon(Material.BLACK_STAINED_GLASS_PANE, "<dark_gray> ");
+      Material mat = Material.matchMaterial(this.plugin.style().decorMaterial);
+      ItemStack g = this.rawIcon(mat == null || !mat.isItem() ? Material.YELLOW_STAINED_GLASS_PANE : mat, this.plugin.style().decorName());
+      int rows = s.inv.getSize() / 9;
 
-      for (int i = 0; i < s.inv.getSize(); i++) {
-         if (s.inv.getItem(i) == null) {
-            s.inv.setItem(i, g);
+      for (int r = 1; r < rows - 1; r++) {
+         for (int i : new int[]{r * 9, r * 9 + 8}) {
+            if (s.inv.getItem(i) == null) {
+               s.inv.setItem(i, g);
+            }
          }
       }
    }
@@ -702,9 +798,11 @@ public final class Editor implements Listener {
       return b ? "<green>sí" : "<red>no";
    }
 
+   /** Pantalla principal con la distribución de modalidades.yml (5 filas, opciones arriba, barra inferior). */
    public void openMain(Player p) {
-      Editor.Screen s = this.screen("Editor", 4);
-      this.set(s, 10, this.icon(Material.NETHER_STAR, "<#33CCFF><bold>Crear menú", "<gray>Crea un menú nuevo."), e -> {
+      Style st = this.plugin.style();
+      Editor.Screen s = this.screen("Editor de Menús", 5);
+      this.set(s, 10, this.option(Material.LIME_CANDLE, st.green1, st.green2, "CREAR", "Crea un menú nuevo", "desde cero con el editor.", "Requiere rsmenu.create"), e -> {
          if (this.need(p, "rsmenu.create")) {
             this.askNewId(p);
          }
@@ -712,23 +810,23 @@ public final class Editor implements Listener {
       this.set(
          s,
          12,
-         this.icon(Material.BOOKSHELF, "<#33CCFF><bold>Mis menús", "<gray>Lista de menús existentes.", "<dark_gray>Izq: abrir · Der: editar"),
+         this.option(Material.YELLOW_CANDLE, st.gold1, st.gold2, "MIS MENÚS", "Lista de menús cargados.", "Izquierdo abre · derecho edita.", this.plugin.menus().all().size() + " menús"),
          e -> this.openList(p, 0, Editor.Mode.VIEW)
       );
-      this.set(s, 14, this.icon(Material.WRITABLE_BOOK, "<#33CCFF><bold>Editar menú", "<gray>Elige un menú para editarlo."), e -> {
+      this.set(s, 14, this.option(Material.LIGHT_BLUE_CANDLE, st.blue1, st.blue2, "EDITAR", "Elige un menú y edítalo", "con las herramientas.", "Requiere rsmenu.edit"), e -> {
          if (this.need(p, "rsmenu.edit")) {
             this.openList(p, 0, Editor.Mode.EDIT);
          }
       });
-      this.set(s, 16, this.icon(Material.TNT, "<red><bold>Eliminar menú", "<gray>Con confirmación y copia de seguridad."), e -> {
+      this.set(s, 16, this.option(Material.RED_CANDLE, st.red1, st.red2, "ELIMINAR", "Borra un menú con", "confirmación y copia.", "Requiere rsmenu.delete"), e -> {
          if (this.need(p, "rsmenu.delete")) {
             this.openList(p, 0, Editor.Mode.DELETE);
          }
       });
       this.set(
          s,
-         29,
-         this.icon(Material.HOPPER, "<#33CCFF><bold>Migrar / importar", "<gray>Desde DeluxeMenus o CommandPanels."),
+         37,
+         this.rawIcon(Material.HOPPER, st.button("¡Importa tus menús!"), st.line("DeluxeMenus", null), st.line("CommandPanels", null), st.hint("Click para ver cómo")),
          e -> {
             p.closeInventory();
             this.plugin
@@ -737,10 +835,31 @@ public final class Editor implements Listener {
                );
          }
       );
+      this.set(s, 38, this.rawIcon(Material.COMPARATOR, st.nav("Recargar"), st.hint("Click para recargar")), e -> {
+         if (this.need(p, "rsmenu.reload")) {
+            this.plugin.reload();
+            this.plugin.msg(p, "<green>Configuración y menús recargados.");
+            this.openMain(p);
+         }
+      });
+      this.set(s, 40, this.closeIcon(), e -> p.closeInventory());
+      ItemStack head = this.rawIcon(
+         Material.PLAYER_HEAD,
+         st.nav("Tu información"),
+         st.line(st.blue3, "Jugador", p.getName()),
+         st.line(st.blue3, "Ping", p.getPing() + "ms"),
+         st.line(st.blue3, "Menús", String.valueOf(this.plugin.menus().all().size()))
+      );
+      if (head.getItemMeta() instanceof SkullMeta sm) {
+         sm.setPlayerProfile(p.getPlayerProfile());
+         head.setItemMeta(sm);
+      }
+
+      this.set(s, 42, head, null);
       this.set(
          s,
-         31,
-         this.icon(Material.BOOK, "<#33CCFF><bold>Ayuda", "<gray>Controles del editor."),
+         43,
+         this.rawIcon(Material.BOOK, st.button("¡Infórmate de todo!"), st.line("Controles del editor", null), st.hint("Click para leer")),
          e -> {
             p.closeInventory();
             this.plugin
@@ -753,18 +872,30 @@ public final class Editor implements Listener {
                   p,
                   "<gray>Al editar un menú, tu hotbar pasa a tener las herramientas (título, filas, comando, opciones, acciones, previsualizar, guardar, salir; deshacer y opciones avanzadas en tu inventario). Se restaura al salir."
                );
-            this.plugin.msg(p, "<gray>Los cambios solo se escriben al pulsar <green>Guardar</green>. Textos: se escriben en un diálogo (o en el chat) con vista previa.");
+            this.plugin.msg(p, "<gray>Los cambios solo se escriben al pulsar <white>Guardar</white>. Los textos se escriben en un diálogo (o en el chat) con vista previa.");
          }
       );
-      this.set(s, 33, this.icon(Material.COMPARATOR, "<#33CCFF><bold>Recargar", "<gray>Recarga configuración y menús."), e -> {
-         if (this.need(p, "rsmenu.reload")) {
-            this.plugin.reload();
-            this.plugin.msg(p, "<green>Recargado.");
-            this.openMain(p);
-         }
-      });
-      this.set(s, 35, this.icon(Material.BARRIER, "<red>Cerrar"), e -> p.closeInventory());
       this.show(p, s);
+      this.plugin.actions().sound(p, st.openSound);
+   }
+
+   /** Opción grande al estilo de las modalidades: "──ʚ Menú NOMBRE" + descripción + "ℹ Acerca de". */
+   private ItemStack option(Material m, String c1, String c2, String name, String desc1, String desc2, String about) {
+      Style st = this.plugin.style();
+      String grad = "<gradient:" + c1 + ":" + c2 + ":" + c1 + ">";
+      return this.rawIcon(
+         m,
+         "<" + c1 + "> <st>  </st>" + st.open + " <white>Menú " + grad + "<b>" + name + "</b></gradient> ",
+         st.brandLine(),
+         "",
+         st.text(desc1),
+         st.text(desc2),
+         "",
+         grad + " " + st.info + " Acerca de la opción ",
+         st.line(c1, about, null),
+         st.hint("Click para abrir"),
+         ""
+      );
    }
 
    private void askNewId(Player p) {
@@ -917,12 +1048,12 @@ public final class Editor implements Listener {
       }
 
       if (pg > 0) {
-         this.set(s, 45, this.icon(Material.ARROW, "<#33CCFF>Anterior"), e -> this.openList(p, pg - 1, mode));
+         this.set(s, 45, this.pageIcon(false), e -> this.openList(p, pg - 1, mode));
       }
 
-      this.set(s, 49, this.icon(Material.DARK_OAK_DOOR, "<red>Volver"), e -> this.openMain(p));
+      this.set(s, 49, this.backIcon(), e -> this.openMain(p));
       if (pg < max - 1) {
-         this.set(s, 53, this.icon(Material.ARROW, "<#33CCFF>Siguiente"), e -> this.openList(p, pg + 1, mode));
+         this.set(s, 53, this.pageIcon(true), e -> this.openList(p, pg + 1, mode));
       }
 
       this.show(p, s);
@@ -943,7 +1074,7 @@ public final class Editor implements Listener {
                this.set(
                   s,
                   i,
-                  this.icon(Material.GRAY_STAINED_GLASS_PANE, "<dark_gray>Slot <white>" + slot, "<gray>Clic: <white>añadir objeto"),
+                  this.rawIcon(Material.LIGHT_GRAY_STAINED_GLASS_PANE, "<dark_gray>Slot <white>" + slot, this.plugin.style().hint("Click para añadir objeto")),
                   e -> this.clickSlot(p, slot, e.getClick())
                );
             } else {
@@ -951,9 +1082,9 @@ public final class Editor implements Listener {
                ItemMeta meta = st.getItemMeta();
                List<Component> lore = meta.lore() == null ? new ArrayList<>() : new ArrayList<>(meta.lore());
                lore.add(Component.empty());
-               lore.add(this.plugin.text().parse(null, "<dark_gray>Slot " + slot + " · id " + it.key));
-               lore.add(this.plugin.text().parse(null, "<gray>Izq: <white>editar <gray>· Der: <white>mover"));
-               lore.add(this.plugin.text().parse(null, "<gray>Shift+izq: <white>copiar <gray>· Shift+der: <white>quitar"));
+               lore.add(this.plugin.text().parse(null, this.plugin.style().line("Slot", slot + " <dark_gray>· <white>id <" + this.plugin.style().gold2 + ">" + it.key)));
+               lore.add(this.plugin.text().parse(null, this.plugin.style().hint("Izq <" + this.plugin.style().blue2 + ">editar <white>· Der <" + this.plugin.style().blue2 + ">mover")));
+               lore.add(this.plugin.text().parse(null, this.plugin.style().hint("Shift+izq <" + this.plugin.style().blue2 + ">copiar <white>· Shift+der <" + this.plugin.style().blue2 + ">quitar")));
                meta.lore(lore);
                if (ss.moving != null && ss.moving == slot) {
                   meta.setEnchantmentGlintOverride(true);
@@ -974,8 +1105,8 @@ public final class Editor implements Listener {
          p.closeInventory();
          this.plugin.menus().open(p, ss.menu);
          p.sendMessage(
-            Component.text("[RsMenu] ", NamedTextColor.GOLD)
-               .append(Component.text("[Volver al editor]", NamedTextColor.GREEN).clickEvent(ClickEvent.runCommand("/rsmenu editor resume")))
+            this.plugin.text().parse(null, this.plugin.style().infoMsg("Estás en la vista previa. "))
+               .append(this.plugin.text().parse(null, this.plugin.style().success("Volver al editor")).clickEvent(ClickEvent.runCommand("/rsmenu editor resume")))
          );
       }
    }
@@ -1158,7 +1289,7 @@ public final class Editor implements Listener {
          }
          if (!errors.isEmpty()) {
             this.plugin.msg(p, "<red>No se guardó. Corrige:");
-            errors.forEach(x -> p.sendMessage(Component.text("  ✘ " + x, NamedTextColor.RED)));
+            errors.forEach(x -> p.sendMessage(this.plugin.text().parse(null, this.plugin.style().bullet(this.plugin.style().red1, Text.escape(x)))));
          } else {
             try {
                this.plugin.menus().save(m);
@@ -1166,7 +1297,7 @@ public final class Editor implements Listener {
                ss.confirmExit = false;
                this.refreshTools(p);
                this.plugin.msg(p, "<green>Menú <white>" + m.id + "<green> guardado.");
-               warns.forEach(x -> p.sendMessage(Component.text("  ⚠ " + x, NamedTextColor.YELLOW)));
+               warns.forEach(x -> p.sendMessage(this.plugin.text().parse(null, this.plugin.style().bullet(this.plugin.style().gold1, Text.escape(x)))));
             } catch (IOException var16) {
                this.plugin.msg(p, "<red>Error al guardar: " + Text.escape(var16.getMessage()));
             }
@@ -1350,7 +1481,7 @@ public final class Editor implements Listener {
          this.touch(p);
          this.openEditor(p);
       });
-      this.set(s, 26, this.icon(Material.DARK_OAK_DOOR, "<red>Volver"), e -> this.openEditor(p));
+      this.set(s, 26, this.backIcon(), e -> this.openEditor(p));
       this.show(p, s);
    }
 
@@ -1412,7 +1543,7 @@ public final class Editor implements Listener {
             () -> this.openItemEditor(p, it)
          )
       );
-      this.set(s, 22, this.icon(Material.DARK_OAK_DOOR, "<red>Volver"), e -> this.openItemEditor(p, it));
+      this.set(s, 22, this.backIcon(), e -> this.openItemEditor(p, it));
       this.show(p, s);
    }
 
@@ -1493,7 +1624,7 @@ public final class Editor implements Listener {
             this.touch(p);
          }, back)
       );
-      this.set(s, 31, this.icon(Material.DARK_OAK_DOOR, "<red>Volver"), e -> this.openItemEditor(p, it));
+      this.set(s, 31, this.backIcon(), e -> this.openItemEditor(p, it));
       this.show(p, s);
    }
 
@@ -1547,7 +1678,7 @@ public final class Editor implements Listener {
             back.run();
          }
       );
-      this.set(s, 31, this.icon(Material.DARK_OAK_DOOR, "<red>Volver"), e -> this.openItemEditor(p, it));
+      this.set(s, 31, this.backIcon(), e -> this.openItemEditor(p, it));
       this.show(p, s);
    }
 
@@ -1638,7 +1769,7 @@ public final class Editor implements Listener {
          this.icon(Material.OAK_SIGN, "<#33CCFF><bold>Alias del comando", "<gray>Líneas: <white>" + m.aliases.size()),
          e -> this.openListEditor(p, "Alias", m.aliases, false, v -> v.matches("[A-Za-z0-9_-]{1,32}") ? null : "Solo letras, números, - y _.", 0, back)
       );
-      this.set(s, 22, this.icon(Material.DARK_OAK_DOOR, "<red>Volver"), e -> this.openEditor(p));
+      this.set(s, 22, this.backIcon(), e -> this.openEditor(p));
       this.show(p, s);
    }
 
@@ -1685,7 +1816,7 @@ public final class Editor implements Listener {
       }
 
       if (pg > 0) {
-         this.set(s, 45, this.icon(Material.ARROW, "<#33CCFF>Anterior"), e -> this.openListEditor(p, name, list, mm, err, pg - 1, back));
+         this.set(s, 45, this.pageIcon(false), e -> this.openListEditor(p, name, list, mm, err, pg - 1, back));
       }
 
       this.set(s, 47, this.icon(Material.LIME_DYE, "<green><bold>Añadir línea"), e -> this.editText(p, "Nueva línea.", null, mm, err, v -> {
@@ -1709,9 +1840,9 @@ public final class Editor implements Listener {
          );
       }
 
-      this.set(s, 49, this.icon(Material.DARK_OAK_DOOR, "<red>Volver"), e -> back.run());
+      this.set(s, 49, this.backIcon(), e -> back.run());
       if (pg < max - 1) {
-         this.set(s, 53, this.icon(Material.ARROW, "<#33CCFF>Siguiente"), e -> this.openListEditor(p, name, list, mm, err, pg + 1, back));
+         this.set(s, 53, this.pageIcon(true), e -> this.openListEditor(p, name, list, mm, err, pg + 1, back));
       }
 
       this.show(p, s);
@@ -1750,7 +1881,7 @@ public final class Editor implements Listener {
       ACTIONS(5, Material.REDSTONE_TORCH, "<#33CCFF><bold>Acciones del menú"),
       PREVIEW(6, Material.ENDER_EYE, "<#33CCFF><bold>Previsualizar"),
       SAVE(7, Material.LIME_DYE, "<green><bold>Guardar"),
-      EXIT(8, Material.DARK_OAK_DOOR, "<red><bold>Salir del editor"),
+      EXIT(8, Material.SPRUCE_DOOR, "<red><bold>Salir del editor"),
       UNDO(9, Material.RED_DYE, "<#33CCFF><bold>Deshacer cambios"),
       ADVANCED(10, Material.KNOWLEDGE_BOOK, "<#33CCFF><bold>Opciones avanzadas");
 

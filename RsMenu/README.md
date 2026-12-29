@@ -14,6 +14,22 @@ Cosas nuevas que no tenía ninguno de los dos:
 - Prioridad entre objetos del mismo slot (el de mayor `priority` que cumpla requisitos se muestra).
 - Planificadores por jugador/región de Paper (preparado para Folia, pero **no** declarado ni probado en Folia).
 
+## Diseño
+
+Todo el plugin usa el diseño de `modalidades.yml` (repo `ReyGrey/Tareas`): el editor, el diálogo de edición de textos, los mensajes y los menús de ejemplo.
+
+| Elemento | Formato |
+|---|---|
+| Título | `<dark_gray>  <st>  </st>ʚ Texto <dark_gray>ɞ<st>  </st> ` |
+| Botón | `<gradient:#FFBB32:#FFD85A:#FFBB32> Texto </gradient>` (dorado), azul `#68AFFF:#99C9FF` para navegar, rojo `#FF6262:#FF9D9D` para cerrar/borrar, verde `#7EFF62:#9EFF9D` para guardar |
+| Lore | cabecera `<dark_gray>  @ Drakion Network `, líneas `<#FFD85A> <st>  </st>ʚ <white>Etiqueta <#FFD85A>valor`, indicaciones `<#7294DE> <st>  </st>ʚ <white>Click para ir` |
+| Opción grande | `<#color> <st>  </st>ʚ <white>Menú <gradient…><b>NOMBRE</b></gradient>` + `ℹ Acerca de la opción` |
+| Mensajes | `<#7EFF62><b>[!]</b><#9EFF9D>` éxito · `<#FF6262><b>[!]</b><#FF9D9D>` error · `<#FFBB32><b>[!]</b><#FFD85A>` aviso · `<dark_gray>[<#29C9E9>RsMenu<dark_gray>] <white>` información |
+| Iconos | cristal amarillo en los laterales, velas para las opciones principales, flecha para volver, puerta de abeto para cerrar, tu cabeza con tu información |
+| Sonidos | `block.lever.click` al pulsar, `block.bamboo_wood_trapdoor.close` al abrir |
+
+Los colores, la marca, los símbolos (`ʚ ɞ ℹ`), el cristal y los sonidos se cambian en la sección `design` de `config.yml`. `menus/modalidades.yml` es tu menú original convertido.
+
 ## Compilar
 
 ```bash
@@ -41,7 +57,7 @@ Requiere Java 21+. Dependencias opcionales en tiempo de ejecución: PlaceholderA
 ## Formato de un menú (`plugins/RsMenu/menus/<id>.yml`)
 
 ```yaml
-title: "<gradient:#00C6FF:#0072FF><bold>Mi menú"   # MiniMessage o &códigos
+title: '<dark_gray>  <st>  </st>ʚ Mi Menú <dark_gray>ɞ<st>  </st> '   # MiniMessage o &códigos
 rows: 3                     # 1-6
 inventory-type: HOPPER      # opcional, en lugar de rows
 open-command: mimenu

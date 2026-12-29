@@ -280,7 +280,7 @@ public final class RsMenuCommand implements TabExecutor {
    }
 
    private void help(CommandSender s) {
-      this.plugin.msg(s, "<aqua>Comandos:");
+      this.plugin.msg(s, "<gray>Comandos disponibles:");
 
       for (String l : new String[]{
          "/rsmenu editor",
@@ -295,7 +295,7 @@ public final class RsMenuCommand implements TabExecutor {
          "/rsmenu data <get|set|overwrite|math|del|clear|list> <jugador> [clave] [valor]",
          "/rsmenu version"
       }) {
-         this.plugin.msg(s, "<dark_gray>• <white>" + Text.escape(l));
+         s.sendMessage(this.plugin.text().parse(null, this.plugin.style().bullet(this.plugin.style().cyan, Text.escape(l))));
       }
    }
 

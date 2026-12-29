@@ -19,6 +19,7 @@ import dev.rsmenu.menus.MenuListener;
 import dev.rsmenu.menus.MenuManager;
 import dev.rsmenu.migration.Migrator;
 import dev.rsmenu.storage.Storage;
+import dev.rsmenu.util.Style;
 import dev.rsmenu.util.Tasks;
 import dev.rsmenu.util.Text;
 
@@ -28,6 +29,7 @@ import dev.rsmenu.util.Text;
  * componentes de objeto y más acciones/requisitos).
  */
 public final class RsMenuPlugin extends JavaPlugin {
+   private final Style style = new Style();
    private Text text;
    private Integrations integrations;
    private Conditions conditions;
@@ -46,6 +48,7 @@ public final class RsMenuPlugin extends JavaPlugin {
    public void onEnable() {
       Tasks.init(this);
       this.saveDefaultConfig();
+      this.style.load(this.getConfig());
       File menusDir = new File(this.getDataFolder(), "menus");
       boolean first = !menusDir.exists();
       this.text = new Text(this);
@@ -57,7 +60,7 @@ public final class RsMenuPlugin extends JavaPlugin {
       this.data.load();
       this.items = new ItemFactory(this);
       if (first) {
-         for (String r : new String[]{"menus/ejemplo.yml", "menus/tienda.yml", "menus/apodo.yml"}) {
+         for (String r : new String[]{"menus/ejemplo.yml", "menus/tienda.yml", "menus/apodo.yml", "menus/modalidades.yml"}) {
             this.saveResource(r, false);
          }
       }
@@ -112,6 +115,7 @@ public final class RsMenuPlugin extends JavaPlugin {
 
    public void reload() {
       this.reloadConfig();
+      this.style.load(this.getConfig());
       this.integrations.init();
       this.menus.loadAll();
    }
@@ -122,7 +126,11 @@ public final class RsMenuPlugin extends JavaPlugin {
 
    public void msg(CommandSender to, String mm) {
       Player p = to instanceof Player pl ? pl : null;
-      to.sendMessage(this.text.parse(p, this.getConfig().getString("prefix", "<aqua>RsMenu <dark_gray>» <gray>") + mm));
+      to.sendMessage(this.text.parse(p, this.style.message(mm)));
+   }
+
+   public Style style() {
+      return this.style;
    }
 
    public Text text() {

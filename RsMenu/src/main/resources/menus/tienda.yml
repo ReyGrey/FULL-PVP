@@ -1,50 +1,80 @@
-title: "<dark_green><bold>Tienda"
-rows: 3
+title: '<dark_gray>  <st>  </st>ʚ Tienda <dark_gray>ɞ<st>  </st> '
+rows: 5
 lock: true
+open-sound: block.bamboo_wood_trapdoor.close
 items:
-  borde:
-    slots: ["0-8", "18-26"]
-    material: LIME_STAINED_GLASS_PANE
-    hide-tooltip: true
+  decor:
+    slots: [9, 17, 18, 26]
+    material: YELLOW_STAINED_GLASS_PANE
+    name: '<gradient:#FFBB32:#FFD85A:#FFBB32> @ Drakion Network </gradient>'
   pan:
     slot: 11
     material: BREAD
     amount: 16
-    name: "<gold>16 de pan"
+    name: '<#FF9A3C> <st>  </st>ʚ <white>Comprar <gradient:#FF9A3C:#FFD85A:#FF9A3C><b>16 PANES</b></gradient> '
     lore:
-      - "<gray>Precio: <white>50 monedas"
-    click-requirements:
-      - "take-money: 50"
+      - '<dark_gray>  @ Drakion Network '
+      - ''
+      - '<gradient:#FF9A3C:#FFD85A:#FF9A3C> ℹ Acerca del artículo '
+      - '<#FF9A3C> <st>  </st>ʚ <white>Precio <#FF9A3C>50 monedas '
+      - ''
+    click-requirements: ['take-money: 50']
     actions:
-      - "[give] BREAD 16"
-      - "[message] <green>Compra realizada."
+      - '[give] BREAD 16'
+      - '[message] <#7EFF62><b>[!]</b><#9EFF9D> ¡Compraste <white>16 panes<#9EFF9D>!'
+      - '[sound] entity.player.levelup'
     deny-actions:
-      - "[message] <red>No tienes 50 monedas."
+      - '[message] <#FF6262><b>[!]</b><#FF9D9D> ¡Necesitas <white>50 monedas<#FF9D9D>!'
+      - '[sound] block.lever.click'
   espada:
     slot: 13
     material: DIAMOND_SWORD
-    name: "<aqua>Espada de diamante"
+    name: '<#68AFFF> <st>  </st>ʚ <white>Comprar <gradient:#68AFFF:#99C9FF:#68AFFF><b>ESPADA</b></gradient> '
     lore:
-      - "<gray>Precio: <white>5 niveles de experiencia"
-    click-requirements:
-      - "take-xp: levels 5"
+      - '<dark_gray>  @ Drakion Network '
+      - ''
+      - '<gradient:#68AFFF:#99C9FF:#68AFFF> ℹ Acerca del artículo '
+      - '<#68AFFF> <st>  </st>ʚ <white>Precio <#68AFFF>5 niveles '
+      - ''
+    click-requirements: ['take-xp: levels 5']
     actions:
-      - "[give] DIAMOND_SWORD 1"
+      - '[give] DIAMOND_SWORD 1'
+      - '[message] <#7EFF62><b>[!]</b><#9EFF9D> ¡Compraste una <white>espada de diamante<#9EFF9D>!'
+      - '[sound] entity.player.levelup'
     deny-actions:
-      - "[message] <red>Necesitas 5 niveles."
+      - '[message] <#FF6262><b>[!]</b><#FF9D9D> ¡Necesitas <white>5 niveles<#FF9D9D>!'
+      - '[sound] block.lever.click'
   cambio:
     slot: 15
     material: GOLD_INGOT
-    name: "<yellow>Cambiar 8 hierro por 1 oro"
-    click-requirements:
-      - "take-item: IRON_INGOT 8"
+    name: '<#FFBB32> <st>  </st>ʚ <white>Cambiar <gradient:#FFBB32:#FFD85A:#FFBB32><b>HIERRO → ORO</b></gradient> '
+    lore:
+      - '<dark_gray>  @ Drakion Network '
+      - ''
+      - '<gradient:#FFBB32:#FFD85A:#FFBB32> ℹ Acerca del artículo '
+      - '<#FFBB32> <st>  </st>ʚ <white>Precio <#FFBB32>8 lingotes de hierro '
+      - ''
+    click-requirements: ['take-item: IRON_INGOT 8']
     actions:
-      - "[give] GOLD_INGOT 1"
+      - '[give] GOLD_INGOT 1'
+      - '[message] <#7EFF62><b>[!]</b><#9EFF9D> ¡Cambio realizado!'
+      - '[sound] entity.player.levelup'
     deny-actions:
-      - "[message] <red>Necesitas 8 lingotes de hierro."
+      - '[message] <#FF6262><b>[!]</b><#FF9D9D> ¡Necesitas <white>8 lingotes de hierro<#FF9D9D>!'
+      - '[sound] block.lever.click'
   volver:
-    slot: 22
-    material: DARK_OAK_DOOR
-    name: "<red>Volver"
-    actions:
-      - "[back]"
+    slot: 38
+    material: ARROW
+    name: '<gradient:#68AFFF:#99C9FF:#68AFFF> Volver </gradient>'
+    lore:
+      - '<#7294DE> <st>  </st>ʚ <white>Click para ir '
+    left-actions:
+      - '[sound] block.lever.click'
+      - '[back]'
+  cerrar:
+    slot: 40
+    material: SPRUCE_DOOR
+    name: '<#FF6262> <st>  </st>ʚ Cerrar Inventario ɞ<st>  </st> '
+    left-actions:
+      - '[close]'
+      - '[sound] block.lever.click'

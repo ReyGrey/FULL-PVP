@@ -19,7 +19,6 @@ import java.util.function.Function;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickCallback;
 import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -42,6 +41,10 @@ public final class ChatInput implements Listener {
       this.plugin = plugin;
    }
 
+   private Component mm(String s) {
+      return this.plugin.text().parse(null, s);
+   }
+
    public boolean isActive(UUID id) {
       return this.active.containsKey(id);
    }
@@ -55,11 +58,11 @@ public final class ChatInput implements Listener {
       if (this.plugin.getConfig().getBoolean("use-dialogs", true) && !this.dialogsBroken && this.showDialog(p, r, r.current(), null)) {
          this.dialogMode.add(id);
       } else {
-         this.plugin.msg(p, "<aqua>" + r.prompt());
+         this.plugin.msg(p, "<white>" + Text.escape(r.prompt()));
          if (r.current() != null && !r.current().isBlank()) {
             p.sendMessage(
-               Component.text("  Valor actual (clic para copiar): ", NamedTextColor.GRAY)
-                  .append(Component.text(r.current(), NamedTextColor.WHITE).clickEvent(ClickEvent.copyToClipboard(r.current())))
+               this.mm(this.plugin.style().line(this.plugin.style().blue3, "Valor actual", null) + "<dark_gray>(click para copiar) ")
+                  .append(Component.text(r.current()).clickEvent(ClickEvent.copyToClipboard(r.current())))
             );
          }
 
@@ -71,37 +74,37 @@ public final class ChatInput implements Listener {
    private boolean showDialog(Player p, ChatInput.Request r, String value, String error) {
       try {
          List<DialogBody> body = new ArrayList<>();
-         body.add(DialogBody.plainMessage(this.plugin.text().parse(null, "<aqua>" + Text.escape(r.prompt()))));
+         body.add(DialogBody.plainMessage(this.mm(this.plugin.style().brandLine())));
+         body.add(DialogBody.plainMessage(this.mm(this.plugin.style().text(Text.escape(r.prompt())))));
          if (error != null) {
-            body.add(DialogBody.plainMessage(Component.text("✘ " + error, NamedTextColor.RED)));
+            body.add(DialogBody.plainMessage(this.mm(this.plugin.style().error(Text.escape(error)))));
          }
 
          if (r.preview() && value != null && !value.isBlank()) {
-            body.add(DialogBody.plainMessage(Component.text("Vista previa: ", NamedTextColor.GRAY).append(this.plugin.text().parse(p, value))));
+            body.add(DialogBody.plainMessage(this.mm(this.plugin.style().line("Vista previa", null)).append(this.plugin.text().parse(p, value))));
          }
 
          body.add(
             DialogBody.plainMessage(
-               Component.text(
-                  r.preview()
-                     ? "Admite MiniMessage y códigos &. \"-\" deja el campo vacío si es opcional."
-                     : "\"-\" quita el valor si el campo es opcional.",
-                  NamedTextColor.DARK_GRAY
+               this.mm(
+                  this.plugin.style().hint(
+                     r.preview() ? "Admite MiniMessage y códigos &. \"-\" deja el campo vacío si es opcional." : "\"-\" quita el valor si el campo es opcional."
+                  )
                )
             )
          );
-         DialogInput input = DialogInput.text("value", Component.text("Valor")).width(320).initial(value == null ? "" : value).maxLength(4000).build();
+         DialogInput input = DialogInput.text("value", this.mm(this.plugin.style().button("Valor"))).width(320).initial(value == null ? "" : value).maxLength(4000).build();
          ClickCallback.Options opts = ClickCallback.Options.builder().build();
-         ActionButton save = ActionButton.create(Component.text("✔ Guardar", NamedTextColor.GREEN), null, 150, DialogAction.customClick((view, audience) -> {
+         ActionButton save = ActionButton.create(this.mm(this.plugin.style().success("Guardar")), null, 150, DialogAction.customClick((view, audience) -> {
             String v = view.getText("value");
             Tasks.player(p, () -> this.submit(p, v == null ? "" : v));
          }, opts));
          ActionButton back = ActionButton.create(
-            Component.text("← Volver", NamedTextColor.GOLD), null, 150, DialogAction.customClick((view, audience) -> Tasks.player(p, () -> this.cancel(p)), opts)
+            this.mm(this.plugin.style().nav("Volver")), null, 150, DialogAction.customClick((view, audience) -> Tasks.player(p, () -> this.cancel(p)), opts)
          );
          Dialog dialog = Dialog.create(
             b -> b.empty()
-               .base(DialogBase.builder(Component.text("RsMenu · Editar", NamedTextColor.AQUA)).canCloseWithEscape(true).body(body).inputs(List.of(input)).build())
+               .base(DialogBase.builder(this.mm(this.plugin.style().title("Editar valor"))).canCloseWithEscape(true).body(body).inputs(List.of(input)).build())
                .type(DialogType.confirmation(save, back))
          );
          p.showDialog(dialog);
@@ -120,12 +123,12 @@ public final class ChatInput implements Listener {
          String err = r.error() == null ? null : r.error().apply(v);
          if (err != null) {
             if (!this.showDialog(p, r, v, err)) {
-               this.plugin.msg(p, "<red>✘ " + Text.escape(err));
+               this.plugin.msg(p, "<red>" + Text.escape(err));
             }
          } else {
             String w = r.warn() == null ? null : r.warn().apply(v);
             if (w != null) {
-               this.plugin.msg(p, "<yellow>⚠ Advertencia de etiquetas: <gray>" + Text.escape(w));
+               this.plugin.msg(p, "<yellow>Advertencia de etiquetas: <white>" + Text.escape(w));
             }
 
             this.finish(p, r, v);
@@ -164,26 +167,26 @@ public final class ChatInput implements Listener {
          } else {
             String err = r.error() == null ? null : r.error().apply(v);
             if (err != null) {
-               this.plugin.msg(p, "<red>✘ " + Text.escape(err));
+               this.plugin.msg(p, "<red>" + Text.escape(err));
             } else {
                this.pending.put(p.getUniqueId(), v);
                if (r.preview()) {
-                  p.sendMessage(Component.text("  Vista previa: ", NamedTextColor.GRAY).append(this.plugin.text().parse(p, v)));
+                  p.sendMessage(this.mm(this.plugin.style().line("Vista previa", null)).append(this.plugin.text().parse(p, v)));
                } else {
-                  p.sendMessage(Component.text("  Valor: ", NamedTextColor.GRAY).append(Component.text(v, NamedTextColor.WHITE)));
+                  p.sendMessage(this.mm(this.plugin.style().line("Valor", Text.escape(v))));
                }
 
                String w = r.warn() == null ? null : r.warn().apply(v);
                if (w != null) {
-                  this.plugin.msg(p, "<yellow>⚠ Advertencia de etiquetas: <gray>" + Text.escape(w));
+                  this.plugin.msg(p, "<yellow>Advertencia de etiquetas: <white>" + Text.escape(w));
                }
 
                p.sendMessage(
-                  Component.text("  ")
-                     .append(Component.text("[✔ Aceptar]", NamedTextColor.GREEN).clickEvent(ClickEvent.runCommand("/rsmenu input accept")))
-                     .append(Component.text("  "))
-                     .append(Component.text("[✘ Cancelar]", NamedTextColor.RED).clickEvent(ClickEvent.runCommand("/rsmenu input cancel")))
-                     .append(Component.text("  o escribe otro valor", NamedTextColor.DARK_GRAY))
+                  this.mm("  ")
+                     .append(this.mm(this.plugin.style().success("Aceptar")).clickEvent(ClickEvent.runCommand("/rsmenu input accept")))
+                     .append(this.mm("  "))
+                     .append(this.mm(this.plugin.style().danger("Cancelar")).clickEvent(ClickEvent.runCommand("/rsmenu input cancel")))
+                     .append(this.mm("  <dark_gray>o escribe otro valor"))
                );
             }
          }
