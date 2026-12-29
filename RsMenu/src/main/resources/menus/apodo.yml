@@ -1,0 +1,39 @@
+# Menú de tipo diálogo (Minecraft 1.21.6+) con el diseño de modalidades.yml.
+type: dialog
+title: '<dark_gray>  <st>  </st>ʚ <white>Cambiar Apodo <dark_gray>ɞ<st>  </st> '
+columns: 2
+escapable: true
+items:
+  marca:
+    slot: 0
+    type: text
+    name: '<dark_gray>  @ Drakion Network '
+  texto:
+    slot: 1
+    type: text
+    name: '<white>¡Hola, <gradient:#FFBB32:#FFD85A:#FFBB32>%player_name%</gradient><white>!'
+    lore:
+      - '<#FFD85A> <st>  </st>ʚ <white>Escribe tu nuevo apodo y pulsa confirmar '
+  apodo:
+    slot: 2
+    type: input
+    name: '<gradient:#FFBB32:#FFD85A:#FFBB32> Nuevo apodo </gradient>'
+    initial: '%player_name%'
+    max-length: 16
+  confirmar:
+    slot: 3
+    type: button
+    name: '<gradient:#7EFF62:#9EFF9D:#7EFF62> Confirmar </gradient>'
+    tooltip: '<#9EFF9D> <st>  </st>ʚ <white>Guarda tu apodo '
+    actions:
+      - '[data] overwrite apodo %rsmenu_session_apodo%'
+      - '[message] <#7EFF62><b>[!]</b><#9EFF9D> ¡Tu apodo ahora es <white>%rsmenu_data_apodo%<#9EFF9D>!'
+      - '[sound] entity.player.levelup'
+  volver:
+    slot: 4
+    type: button
+    name: '<gradient:#68AFFF:#99C9FF:#68AFFF> Volver </gradient>'
+    tooltip: '<#7294DE> <st>  </st>ʚ <white>Click para ir '
+    actions:
+      - '[sound] block.lever.click'
+      - '[back]'

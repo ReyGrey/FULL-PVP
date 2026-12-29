@@ -1,0 +1,118 @@
+# Menú de ejemplo con el diseño de modalidades.yml
+title: '<dark_gray>  <st>  </st>ʚ Menú de Ejemplo <dark_gray>ɞ<st>  </st> '
+rows: 5
+open-command: ejemplorsmenu
+aliases: [rsejemplo]
+lock: true
+open-sound: block.bamboo_wood_trapdoor.close
+# Jugadores de Bedrock (Floodgate): ven este menú como formulario nativo
+bedrock: auto
+update-ticks: 20
+items:
+  decor:
+    slots: [9, 17, 18, 26]
+    material: YELLOW_STAINED_GLASS_PANE
+    name: '<gradient:#FFBB32:#FFD85A:#FFBB32> @ Drakion Network </gradient>'
+  saludo:
+    slot: 12
+    material: ORANGE_CANDLE
+    name: '<#FF9A3C> <st>  </st>ʚ <white>Opción <gradient:#FF9A3C:#FFD85A:#FF9A3C><b>SALUDAR</b></gradient> '
+    lore:
+      - '<dark_gray>  @ Drakion Network '
+      - ''
+      - '<white>  ¡Recibe un saludo y un '
+      - '<white>  título en pantalla! '
+      - ''
+      - '<gradient:#FF9A3C:#FFD85A:#FF9A3C> ℹ Acerca de la opción '
+      - '<#FF9A3C> <st>  </st>ʚ <white>Izquierdo <#FF9A3C>mensaje '
+      - '<#FF9A3C> <st>  </st>ʚ <white>Derecho <#FF9A3C>título '
+      - ''
+    left-actions:
+      - '[message] <#7EFF62><b>[!]</b><#9EFF9D> ¡Hola, <white>%player_name%<#9EFF9D>!'
+      - '[sound] block.lever.click'
+    right-actions:
+      - '[title] <gradient:#FF9A3C:#FFD85A:#FF9A3C><b>¡HOLA!</b></gradient>;<white>%player_name%'
+      - '[sound] block.lever.click'
+  tienda-menu:
+    slot: 14
+    material: RED_CANDLE
+    name: '<#FF6262> <st>  </st>ʚ <white>Opción <gradient:#FF6262:#FF9D9D:#FF6262><b>TIENDA</b></gradient> '
+    lore:
+      - '<dark_gray>  @ Drakion Network '
+      - ''
+      - '<white>  ¡Compra objetos con dinero, '
+      - '<white>  experiencia o materiales! '
+      - ''
+      - '<gradient:#FF6262:#FF9D9D:#FF6262> ℹ Acerca de la opción '
+      - '<#FF6262> <st>  </st>ʚ <white>Visitas <#FF6262>x%rsmenu_data_visitas% 🧍 '
+      - ''
+    left-actions:
+      - '[data] math visitas +1'
+      - '[sound] block.lever.click'
+      - '[open] tienda'
+  vip:
+    slot: 22
+    priority: 1
+    material: DIAMOND_CHESTPLATE
+    armor-trim: gold coast
+    enchantments: ['protection 4']
+    name: '<gradient:#FFBB32:#FFD85A:#FFBB32> ¡Zona VIP! </gradient>'
+    lore:
+      - '<#FFD85A> <st>  </st>ʚ <white>Acceso <#7EFF62>permitido '
+    conditions: '%player_name% $HASPERM rsmenu.ejemplo.vip'
+    left-actions:
+      - '[message] <#7EFF62><b>[!]</b><#9EFF9D> ¡Bienvenido a la zona <white>VIP<#9EFF9D>!'
+      - '[sound] entity.player.levelup'
+  vip-bloqueado:
+    slot: 22
+    material: BARRIER
+    name: '<gradient:#FF6262:#FF9D9D:#FF6262> ¡Zona VIP! </gradient>'
+    lore:
+      - '<#FF6262> <st>  </st>ʚ <white>Necesitas <#FF6262>rsmenu.ejemplo.vip '
+    left-actions:
+      - '[message] <#FF6262><b>[!]</b><#FF9D9D> ¡No tienes acceso a la zona <white>VIP<#FF9D9D>!'
+      - '[sound] block.lever.click'
+  apodo:
+    slot: 37
+    material: NAME_TAG
+    name: '<gradient:#FFBB32:#FFD85A:#FFBB32> ¡Cambia tu apodo! </gradient>'
+    lore:
+      - '<#FFD85A> <st>  </st>ʚ <white>Abre un diálogo nativo '
+    left-actions:
+      - '[sound] block.lever.click'
+      - '[open] apodo'
+  volver:
+    slot: 38
+    material: ARROW
+    name: '<gradient:#68AFFF:#99C9FF:#68AFFF> Modalidades </gradient>'
+    lore:
+      - '<#7294DE> <st>  </st>ʚ <white>Click para ir '
+    left-actions:
+      - '[sound] block.lever.click'
+      - '[open] modalidades'
+  cerrar:
+    slot: 40
+    material: SPRUCE_DOOR
+    name: '<#FF6262> <st>  </st>ʚ Cerrar Inventario ɞ<st>  </st> '
+    left-actions:
+      - '[close]'
+      - '[sound] block.lever.click'
+  info:
+    slot: 42
+    material: '[head] %player_name%'
+    name: '<gradient:#68AFFF:#99C9FF:#68AFFF> Tu información </gradient>'
+    lore:
+      - '<#7294DE> <st>  </st>ʚ <white>Jugador <#7294DE>%player_name% '
+      - '<#7294DE> <st>  </st>ʚ <white>Ping <#7294DE>%player_ping%ms '
+    left-actions:
+      - '[sound] block.lever.click'
+  discord:
+    slot: 43
+    material: ALLAY_SPAWN_EGG
+    name: '<gradient:#7294DE:#68AFFF:#7294DE> ¡Infórmate de todo! '
+    lore:
+      - '<#7294DE> <st>  </st>ʚ <white>discord.drakion.net '
+    left-actions:
+      - '[message] <dark_gray>[<#29C9E9>Drakion<dark_gray>] <white>Nuestro Discord oficial: <#29C9E9>https://discord.drakion.net'
+      - '[close]'
+      - '[sound] entity.experience_orb.pickup'
