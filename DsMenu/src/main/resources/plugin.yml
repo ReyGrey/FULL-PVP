@@ -1,0 +1,51 @@
+name: DsMenu
+version: '${project.version}'
+main: org.dsmenu.DsMenuPlugin
+api-version: '1.21'
+description: Menús GUI, diálogos nativos y formularios de Bedrock con editor visual in-game (ArkMenu + CommandPanels).
+softdepend: [PlaceholderAPI, Vault, floodgate, HeadDatabase, ItemsAdder, Nexo]
+commands:
+  dsmenu:
+    description: Comando principal de DsMenu
+    usage: /dsmenu help
+    aliases: [dsm]
+permissions:
+  dsmenu.admin:
+    description: Acceso total a DsMenu
+    default: op
+    children:
+      dsmenu.editor: true
+      dsmenu.create: true
+      dsmenu.edit: true
+      dsmenu.delete: true
+      dsmenu.reload: true
+      dsmenu.migrate: true
+      dsmenu.data: true
+      dsmenu.bypass: true
+      dsmenu.open.*: true
+      dsmenu.open.others: true
+  dsmenu.editor:
+    description: Abrir y usar el editor
+    default: false
+  dsmenu.create:
+    default: false
+  dsmenu.edit:
+    default: false
+  dsmenu.delete:
+    default: false
+  dsmenu.reload:
+    default: false
+  dsmenu.migrate:
+    default: false
+  dsmenu.data:
+    description: Leer y modificar datos de jugadores con /dsmenu data
+    default: false
+  dsmenu.bypass:
+    description: Omite permiso y condiciones de apertura de los menús
+    default: false
+  dsmenu.open.*:
+    description: Abrir cualquier menú con /dsmenu open
+    default: false
+  dsmenu.open.others:
+    description: Abrir menús a otros jugadores con /dsmenu open <id> <jugador>
+    default: false

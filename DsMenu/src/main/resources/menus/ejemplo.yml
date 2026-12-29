@@ -1,0 +1,72 @@
+title: "<gradient:#00C6FF:#0072FF><bold>DsMenu</bold></gradient> <dark_gray>» <gray>Ejemplo"
+rows: 3
+open-command: ejemplodsmenu
+aliases: [dsejemplo]
+lock: true
+open-sound: block.note_block.pling
+# Jugadores de Bedrock (Floodgate): ven este menú como formulario nativo
+bedrock: auto
+items:
+  fondo:
+    slot: fill
+    material: BLACK_STAINED_GLASS_PANE
+    hide-tooltip: true
+  perfil:
+    slot: 10
+    material: "[head] %player_name%"
+    name: "<gradient:#00C6FF:#0072FF>%player_name%</gradient>"
+    lore:
+      - "<gray>Ping: <white>%ping% ms"
+      - "<gray>Visitas: <white>%dsmenu_data_visitas%"
+      - "<strikethrough><dark_gray>                    "
+    actions:
+      - "[data] math visitas +1"
+      - "[refresh]"
+  saludo:
+    slot: 12
+    material: NETHER_STAR
+    glow: true
+    name: "<gold><bold>Saludar"
+    lore:
+      - "<gray>Izquierdo: saludo · Derecho: título"
+      - "<gray>Shift + clic: sonido"
+    left-actions:
+      - "[sound] entity.experience_orb.pickup 1 1"
+      - "[message] <aqua>¡Hola, <white>%player_name%<aqua>!"
+    right-actions:
+      - "[title] <aqua>¡Hola!;<gray>%player_name%"
+    shift-left-actions:
+      - "[sound] entity.player.levelup volume=1 pitch=1.5"
+  tienda:
+    slot: 14
+    material: EMERALD
+    name: "<green><bold>Tienda"
+    lore:
+      - "<gray>Abre otro menú (con [back] vuelves)."
+    actions:
+      - "[open] tienda"
+  vip:
+    slot: 16
+    priority: 1
+    material: DIAMOND_CHESTPLATE
+    armor-trim: gold coast
+    enchantments:
+      - protection 4
+    name: "<light_purple><bold>Zona VIP"
+    conditions: "%player_name% $HASPERM dsmenu.ejemplo.vip"
+    actions:
+      - "[message] <light_purple>¡Bienvenido, VIP!"
+  vip-bloqueado:
+    slot: 16
+    material: BARRIER
+    name: "<red>Zona VIP"
+    lore:
+      - "<gray>Necesitas <white>dsmenu.ejemplo.vip"
+  apodo:
+    slot: 22
+    material: NAME_TAG
+    name: "<yellow>Cambiar apodo"
+    lore:
+      - "<gray>Abre un diálogo nativo."
+    actions:
+      - "[open] apodo"

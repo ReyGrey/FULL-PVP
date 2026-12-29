@@ -1,0 +1,32 @@
+# Menú de tipo diálogo (Minecraft 1.21.6+). El orden de los componentes lo da "slot".
+type: dialog
+title: "<gold>Cambiar apodo"
+columns: 2
+escapable: true
+items:
+  texto:
+    slot: 0
+    type: text
+    name: "<yellow>Hola, <gold>%player_name%</gold>."
+    lore:
+      - "<gray>Escribe tu nuevo apodo y pulsa Confirmar."
+  apodo:
+    slot: 1
+    type: input
+    name: "<green>Nuevo apodo"
+    initial: "%player_name%"
+    max-length: 16
+  confirmar:
+    slot: 2
+    type: button
+    name: "<green>Confirmar"
+    tooltip: "<gray>Guarda el apodo"
+    actions:
+      - "[data] overwrite apodo %dsmenu_session_apodo%"
+      - "[message] <green>Tu apodo ahora es <gold>%dsmenu_data_apodo%</gold>."
+  volver:
+    slot: 3
+    type: button
+    name: "<red>Volver"
+    actions:
+      - "[back]"

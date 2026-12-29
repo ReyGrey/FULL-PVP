@@ -1,0 +1,50 @@
+title: "<dark_green><bold>Tienda"
+rows: 3
+lock: true
+items:
+  borde:
+    slots: ["0-8", "18-26"]
+    material: LIME_STAINED_GLASS_PANE
+    hide-tooltip: true
+  pan:
+    slot: 11
+    material: BREAD
+    amount: 16
+    name: "<gold>16 de pan"
+    lore:
+      - "<gray>Precio: <white>50 monedas"
+    click-requirements:
+      - "take-money: 50"
+    actions:
+      - "[give] BREAD 16"
+      - "[message] <green>Compra realizada."
+    deny-actions:
+      - "[message] <red>No tienes 50 monedas."
+  espada:
+    slot: 13
+    material: DIAMOND_SWORD
+    name: "<aqua>Espada de diamante"
+    lore:
+      - "<gray>Precio: <white>5 niveles de experiencia"
+    click-requirements:
+      - "take-xp: levels 5"
+    actions:
+      - "[give] DIAMOND_SWORD 1"
+    deny-actions:
+      - "[message] <red>Necesitas 5 niveles."
+  cambio:
+    slot: 15
+    material: GOLD_INGOT
+    name: "<yellow>Cambiar 8 hierro por 1 oro"
+    click-requirements:
+      - "take-item: IRON_INGOT 8"
+    actions:
+      - "[give] GOLD_INGOT 1"
+    deny-actions:
+      - "[message] <red>Necesitas 8 lingotes de hierro."
+  volver:
+    slot: 22
+    material: DARK_OAK_DOOR
+    name: "<red>Volver"
+    actions:
+      - "[back]"
