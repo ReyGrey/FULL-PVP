@@ -1,0 +1,37 @@
+# RsMenu · ArkMenu + CommandPanels
+prefix: "<gradient:#00C6FF:#0072FF><bold>RsMenu</bold></gradient> <dark_gray>» <gray>"
+
+# Milisegundos mínimos entre clics de un mismo jugador (anti doble clic)
+click-cooldown-ms: 150
+# Milisegundos mínimos entre aperturas de menú de un mismo jugador (0 = sin límite)
+open-cooldown-ms: 0
+# Ticks mínimos permitidos para update-ticks de un menú
+min-update-ticks: 10
+# Registrar los comandos de apertura de cada menú (open-command y aliases)
+register-menu-commands: true
+# Escribir en consola cada vez que alguien abre un menú
+log-opens: false
+
+# Permitir acciones [console]. Solo pueden añadirse desde el editor con rsmenu.admin.
+allow-console-actions: true
+# Permitir acciones [grant] (ejecutar un comando con un permiso temporal). Requieren rsmenu.admin en el editor.
+allow-grant-actions: true
+
+# Máximo de copias de seguridad por menú
+max-backups: 20
+# Cada cuántos segundos se guarda data.yml (si hubo cambios)
+data-save-seconds: 60
+
+# Edición de textos con el diálogo nativo de Minecraft (campo de texto + Guardar/Volver).
+# Si es false, o si el servidor no lo soporta, se usa el chat.
+use-dialogs: true
+
+# Jugadores de Bedrock (necesita Floodgate): convertir TODOS los menús de inventario en formularios nativos.
+# Cada menú puede cambiarlo con "bedrock: auto | off | <id de otro menú>".
+bedrock-auto-forms: false
+# Mostrar la primera línea del lore debajo del texto de cada botón
+bedrock-show-first-lore-line: true
+
+messages:
+  no-permission-menu: "<red>No tienes permiso para abrir este menú."
+  conditions-failed: "<red>No cumples las condiciones para abrir este menú."

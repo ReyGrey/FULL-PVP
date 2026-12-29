@@ -1,0 +1,51 @@
+name: RsMenu
+version: '${project.version}'
+main: dev.rsmenu.RsMenuPlugin
+api-version: '1.21'
+description: Menús GUI, diálogos nativos y formularios de Bedrock con editor visual in-game (ArkMenu + CommandPanels).
+softdepend: [PlaceholderAPI, Vault, floodgate, HeadDatabase, ItemsAdder, Nexo]
+commands:
+  rsmenu:
+    description: Comando principal de RsMenu
+    usage: /rsmenu help
+    aliases: [rsm]
+permissions:
+  rsmenu.admin:
+    description: Acceso total a RsMenu
+    default: op
+    children:
+      rsmenu.editor: true
+      rsmenu.create: true
+      rsmenu.edit: true
+      rsmenu.delete: true
+      rsmenu.reload: true
+      rsmenu.migrate: true
+      rsmenu.data: true
+      rsmenu.bypass: true
+      rsmenu.open.*: true
+      rsmenu.open.others: true
+  rsmenu.editor:
+    description: Abrir y usar el editor
+    default: false
+  rsmenu.create:
+    default: false
+  rsmenu.edit:
+    default: false
+  rsmenu.delete:
+    default: false
+  rsmenu.reload:
+    default: false
+  rsmenu.migrate:
+    default: false
+  rsmenu.data:
+    description: Leer y modificar datos de jugadores con /rsmenu data
+    default: false
+  rsmenu.bypass:
+    description: Omite permiso y condiciones de apertura de los menús
+    default: false
+  rsmenu.open.*:
+    description: Abrir cualquier menú con /rsmenu open
+    default: false
+  rsmenu.open.others:
+    description: Abrir menús a otros jugadores con /rsmenu open <id> <jugador>
+    default: false
